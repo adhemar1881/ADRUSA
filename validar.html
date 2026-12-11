@@ -34,16 +34,11 @@
         <strong>Importante:</strong> Si la información expuesta coincide con la información impresa del
         documento que desea validar, el certificado se considera válido, caso contrario es inválido.
       </p>
-
-      <div style="display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.5rem; flex-wrap: wrap;">
-        <a href="index.html" class="btn btn-outline btn-sm">Buscar otro certificado</a>
-        <button id="copyLinkBtn" type="button" class="btn btn-primary btn-sm">Copiar enlace QR</button>
-      </div>
     </article>
   </main>
 
   <footer class="site-footer">
-    <span data-brand-name>Portal de Certificados</span> · Verificación oficial en línea
+    <span data-brand-name>Portal de Certificados</span>
   </footer>
 
   <script src="js/qrcode.min.js"></script>
@@ -66,7 +61,6 @@
       const qrContainer = document.getElementById("qrContainer");
       const certDetails = document.getElementById("certDetails");
       const statusBadge = document.getElementById("statusBadge");
-      const copyLinkBtn = document.getElementById("copyLinkBtn");
 
       const currentUrl = cert
         ? window.CertPortal.buildValidationUrl(cert.codigo)
@@ -114,16 +108,6 @@
         `;
         statusBadge.innerHTML = '<span class="status-pill invalid">Certificado No Encontrado</span>';
       }
-
-      copyLinkBtn.addEventListener("click", async function () {
-        try {
-          await navigator.clipboard.writeText(currentUrl);
-          copyLinkBtn.textContent = "Enlace copiado";
-          setTimeout(() => (copyLinkBtn.textContent = "Copiar enlace QR"), 2000);
-        } catch (err) {
-          window.prompt("Copia este enlace de validación:", currentUrl);
-        }
-      });
     })();
   </script>
 </body>
