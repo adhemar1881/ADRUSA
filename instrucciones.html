@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía de Despliegue en Render | Portal de Certificados</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="index.html">
+        <span class="brand-icon">QR</span>
+        <span data-brand-name>Portal de Certificados</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">1. Inicio</a>
+        <a href="validar.html">2. Validar QR</a>
+        <a href="admin.html">3. Administrar</a>
+        <a href="instrucciones.html" class="active">4. Guía Render</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="page-hero">
+      <h1>Cómo dejar esta página abierta 24/7 en Render</h1>
+      <p>
+        Al usar un <strong>Static Site</strong> en Render.com, tu portal queda público, gratuito y
+        <strong>no se suspende por inactividad</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="alert alert-success">
+        Todo lo necesario ya está preparado dentro de la carpeta <strong>Proyecto 3</strong> (las 4 páginas, estilos, generador QR sin dependencias externas, datos en JSON y archivo <code>render.yaml</code>).
+      </div>
+
+      <div class="steps-list">
+        <div class="step-box">
+          <h3>Paso 1: Cargar tus certificados reales</h3>
+          <p>
+            Entra a <a href="admin.html" style="color: var(--accent-orange-dark); font-weight: 700;">3. Administrar</a>,
+            cambia el nombre de tu institución, agrega tus participantes y haz clic en
+            <strong>Descargar certificados.json</strong>. Luego reemplaza el archivo
+            <code>Proyecto 3/data/certificados.json</code> con el que descargaste.
+          </p>
+        </div>
+
+        <div class="step-box">
+          <h3>Paso 2: Subir la carpeta a GitHub</h3>
+          <ol>
+            <li>Crea un repositorio nuevo en <a href="https://github.com" target="_blank" rel="noopener noreferrer">github.com</a> (por ejemplo: <code>validador-certificados</code>).</li>
+            <li>Sube todo el contenido de la carpeta <strong>Proyecto 3</strong> (<code>index.html</code>, <code>validar.html</code>, <code>admin.html</code>, <code>instrucciones.html</code>, <code>render.yaml</code>, y las carpetas <code>css/</code>, <code>js/</code>, <code>data/</code>).</li>
+          </ol>
+        </div>
+
+        <div class="step-box">
+          <h3>Paso 3: Crear el Static Site en Render</h3>
+          <ol>
+            <li>Ingresa a <a href="https://dashboard.render.com" target="_blank" rel="noopener noreferrer">dashboard.render.com</a> (puedes iniciar sesión con tu cuenta de GitHub).</li>
+            <li>Haz clic en <strong>New +</strong> &rarr; <strong>Static Site</strong>.</li>
+            <li>Selecciona tu repositorio de GitHub.</li>
+            <li>Configura estos valores exactos:</li>
+          </ol>
+          <pre class="code-block">Name: validador-certificados
+Branch: main
+Build Command: (déjalo vacío)
+Publish Directory: .</pre>
+          <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+            *Nota: Si subiste la carpeta padre y <code>Proyecto 3</code> quedó como subcarpeta, coloca <code>Proyecto 3</code> en Publish Directory.
+          </p>
+        </div>
+
+        <div class="step-box">
+          <h3>Paso 4: Obtener tu enlace y generar los QR</h3>
+          <p>
+            En menos de 1 minuto Render te dará una dirección pública como
+            <code>https://validador-certificados.onrender.com</code>.
+            Cada certificado se abrirá directamente escaneando su QR en:
+          </p>
+          <pre class="code-block">https://validador-certificados.onrender.com/validar.html?codigo=CERT001</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span data-brand-name>Portal de Certificados</span> · Documentación de Despliegue
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      const { data } = await window.CertPortal.loadPortalData();
+      window.CertPortal.applyBrandName(data);
+    })();
+  </script>
+</body>
+</html>

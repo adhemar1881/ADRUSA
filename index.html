@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio | Validación de Certificados</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="index.html">
+        <span class="brand-icon">QR</span>
+        <span data-brand-name>Portal de Certificados</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html" class="active">1. Inicio</a>
+        <a href="validar.html">2. Validar QR</a>
+        <a href="admin.html">3. Administrar</a>
+        <a href="instrucciones.html">4. Guía Render</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="page-hero">
+      <h1>Validación de Certificados y Documentos</h1>
+      <p>
+        Verifica la autenticidad de un certificado ingresando el
+        <strong>Código de Certificado</strong> o la <strong>Cédula de Identidad (CI)</strong>.
+      </p>
+    </section>
+
+    <section class="card">
+      <form id="searchForm" class="search-row" autocomplete="off">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Ej. CERT001 o número de CI (1234567)"
+          aria-label="Código de certificado o Cédula de Identidad"
+          required
+        />
+        <button type="submit" class="btn btn-primary">Buscar Certificado</button>
+      </form>
+      <div id="searchMessage" style="margin-top: 0.9rem;"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size: 1.15rem; margin-bottom: 0.35rem;">Registros disponibles para prueba rápida</h2>
+      <p style="font-size: 0.9rem; color: var(--text-secondary);">
+        Haz clic en cualquiera de estos certificados para abrir su vista de validación QR, o edítalos en la página
+        <a href="admin.html" style="color: var(--accent-orange-dark); font-weight: 600;">3. Administrar</a>.
+      </p>
+      <div id="demoGrid" class="demo-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span data-brand-name>Portal de Certificados</span> · Sistema estático listo para Render
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      const { data } = await window.CertPortal.loadPortalData();
+      window.CertPortal.applyBrandName(data);
+
+      const searchForm = document.getElementById("searchForm");
+      const searchInput = document.getElementById("searchInput");
+      const searchMessage = document.getElementById("searchMessage");
+      const demoGrid = document.getElementById("demoGrid");
+
+      function renderDemoList() {
+        const list = data.certificados || [];
+        if (list.length === 0) {
+          demoGrid.innerHTML = '<p style="color: var(--text-muted);">No hay certificados cargados aún.</p>';
+          return;
+        }
+        demoGrid.innerHTML = list
+          .slice(0, 8)
+          .map((item) => {
+            const url = "validar.html?codigo=" + encodeURIComponent(item.codigo);
+            return `
+              <div class="demo-item">
+                <div>
+                  <span class="code-chip">${window.CertPortal.escapeHtml(item.codigo)}</span>
+                  <h3 style="margin-top: 0.5rem;">${window.CertPortal.escapeHtml(item.participante)}</h3>
+                  <p>CI: ${window.CertPortal.escapeHtml(item.ci)}</p>
+                  <p style="margin-top: 0.2rem;">${window.CertPortal.escapeHtml(item.curso)}</p>
+                </div>
+                <a class="btn btn-green btn-sm" href="${url}">Ver Validación QR</a>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      searchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        const found = window.CertPortal.findCertificate(data, query);
+        if (found) {
+          window.location.href = "validar.html?codigo=" + encodeURIComponent(found.codigo);
+        } else {
+          searchMessage.innerHTML = `
+            <div class="alert alert-warn" style="margin-bottom: 0;">
+              No se encontró ningún certificado con el código o CI <strong>${window.CertPortal.escapeHtml(query)}</strong>.
+              <a href="validar.html?codigo=${encodeURIComponent(query)}" style="color: inherit; font-weight: 700;">Ver pantalla de resultado inválido</a>.
+            </div>
+          `;
+        }
+      });
+
+      renderDemoList();
+    })();
+  </script>
+</body>
+</html>

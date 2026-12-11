@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: validador-certificados-qr
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /data/certificados.json
+        name: Cache-Control
+        value: no-cache

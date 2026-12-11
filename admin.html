@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrar Datos | Portal de Certificados</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="index.html">
+        <span class="brand-icon">QR</span>
+        <span data-brand-name>Portal de Certificados</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">1. Inicio</a>
+        <a href="validar.html">2. Validar QR</a>
+        <a href="admin.html" class="active">3. Administrar</a>
+        <a href="instrucciones.html">4. Guía Render</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="page-hero">
+      <h1>Administrar Certificados y Datos</h1>
+      <p>
+        Edita tu institución, agrega participantes y descarga el archivo
+        <strong>certificados.json</strong> listo para subir a Render.
+      </p>
+    </section>
+
+    <div id="syncBanner" class="alert alert-info">
+      Los cambios que hagas aquí se guardan al instante en tu navegador para probar. Cuando quieras publicarlos para todo el mundo en Render, presiona <strong>"Descargar certificados.json"</strong> y reemplaza el archivo en <code>Proyecto 3/data/certificados.json</code>.
+    </div>
+
+    <section class="card">
+      <h2 style="font-size: 1.15rem; margin-bottom: 1rem;">Datos de tu Institución y URL de Render</h2>
+      <form id="instForm" class="form-grid">
+        <div class="form-group">
+          <label for="instNombre">Nombre de la Institución</label>
+          <input id="instNombre" type="text" required />
+        </div>
+        <div class="form-group">
+          <label for="instResolucion">Número de Resolución / Registro</label>
+          <input id="instResolucion" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="instEstado">Estado de Resolución / Registro</label>
+          <input id="instEstado" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="baseUrlInput">URL pública de Render (para generar QRs)</label>
+          <input id="baseUrlInput" type="text" placeholder="Ej. https://mi-validador.onrender.com" />
+        </div>
+        <div class="form-group full" style="flex-direction: row; flex-wrap: wrap; gap: 0.6rem;">
+          <button type="submit" class="btn btn-primary">Guardar Datos de Institución</button>
+          <button type="button" id="downloadJsonBtn" class="btn btn-green">Descargar certificados.json</button>
+          <label class="btn btn-outline" style="cursor: pointer;">
+            Importar JSON
+            <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" id="resetBtn" class="btn btn-danger">Restaurar datos del servidor</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="formTitle" style="font-size: 1.15rem; margin-bottom: 1rem;">Agregar / Editar Certificado</h2>
+      <form id="certForm" class="form-grid">
+        <input id="editIndex" type="hidden" value="-1" />
+        <div class="form-group">
+          <label for="certParticipante">Participante</label>
+          <input id="certParticipante" type="text" placeholder="Ej. MARÍA PÉREZ GÓMEZ" required />
+        </div>
+        <div class="form-group">
+          <label for="certCi">Cédula de Identidad (CI)</label>
+          <input id="certCi" type="text" placeholder="Ej. 5647581" required />
+        </div>
+        <div class="form-group">
+          <label for="certCodigo">Código de Certificado</label>
+          <input id="certCodigo" type="text" placeholder="Ej. CERT005" required />
+        </div>
+        <div class="form-group">
+          <label for="certCurso">Curso</label>
+          <input id="certCurso" type="text" placeholder="Ej. Curso Ley N° 1178..." required />
+        </div>
+        <div class="form-group">
+          <label for="certFechas">Fechas del Curso</label>
+          <input id="certFechas" type="text" placeholder="Ej. Del 02 al 13 de Febrero de 2026" required />
+        </div>
+        <div class="form-group">
+          <label for="certEmision">Lugar y Fecha de Emisión</label>
+          <input id="certEmision" type="text" placeholder="Ej. La Paz, 13 de Marzo 2026" required />
+        </div>
+        <div class="form-group">
+          <label for="certEstado">Estado del Certificado</label>
+          <select id="certEstado">
+            <option value="true">Certificado Válido</option>
+            <option value="false">Inválido / Revocado</option>
+          </select>
+        </div>
+        <div class="form-group full" style="flex-direction: row; flex-wrap: wrap; gap: 0.6rem;">
+          <button type="submit" class="btn btn-blue">Guardar Certificado</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-outline" style="display: none;">Cancelar Edición</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+        <h2 style="font-size: 1.15rem;">Lista de Certificados (<span id="certCount">0</span>)</h2>
+        <input id="filterInput" type="search" placeholder="Filtrar por nombre, CI o código..." style="max-width: 280px;" />
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Participante</th>
+              <th>CI</th>
+              <th>Curso</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="certTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-card">
+      <h3 id="qrModalTitle" style="margin-bottom: 0.4rem;">Código QR del Certificado</h3>
+      <p id="qrModalSub" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;"></p>
+      <div id="modalQrBox" class="qr-box" style="margin: 0 auto 1rem;"></div>
+      <p id="qrModalUrl" style="font-size: 0.78rem; color: var(--text-muted); word-break: break-all; margin-bottom: 1rem;"></p>
+      <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+        <button id="downloadSvgBtn" type="button" class="btn btn-green btn-sm">Descargar QR (SVG)</button>
+        <button id="closeModalBtn" type="button" class="btn btn-outline btn-sm">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span data-brand-name>Portal de Certificados</span> · Panel de Administración
+  </footer>
+
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      const loaded = await window.CertPortal.loadPortalData();
+      let portalData = loaded.data;
+      window.CertPortal.applyBrandName(portalData);
+
+      const instForm = document.getElementById("instForm");
+      const instNombre = document.getElementById("instNombre");
+      const instResolucion = document.getElementById("instResolucion");
+      const instEstado = document.getElementById("instEstado");
+      const baseUrlInput = document.getElementById("baseUrlInput");
+
+      const certForm = document.getElementById("certForm");
+      const editIndex = document.getElementById("editIndex");
+      const formTitle = document.getElementById("formTitle");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+      const certTableBody = document.getElementById("certTableBody");
+      const certCount = document.getElementById("certCount");
+      const filterInput = document.getElementById("filterInput");
+
+      const qrModal = document.getElementById("qrModal");
+      const modalQrBox = document.getElementById("modalQrBox");
+      const qrModalSub = document.getElementById("qrModalSub");
+      const qrModalUrl = document.getElementById("qrModalUrl");
+      let currentModalCode = "";
+
+      function syncInstFields() {
+        const inst = portalData.institucion || {};
+        instNombre.value = inst.nombre || "";
+        instResolucion.value = inst.numeroResolucion || "";
+        instEstado.value = inst.estadoResolucion || "";
+        if (!baseUrlInput.value && window.location.protocol.startsWith("http")) {
+          baseUrlInput.value = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, "");
+        }
+      }
+
+      function persistAndRefresh() {
+        window.CertPortal.saveLocalData(portalData);
+        window.CertPortal.applyBrandName(portalData);
+        renderTable();
+      }
+
+      function renderTable() {
+        const filter = (filterInput.value || "").trim().toUpperCase();
+        const list = portalData.certificados || [];
+        certCount.textContent = String(list.length);
+
+        const rows = list
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => {
+            if (!filter) return true;
+            return (
+              String(item.codigo || "").toUpperCase().includes(filter) ||
+              String(item.participante || "").toUpperCase().includes(filter) ||
+              String(item.ci || "").toUpperCase().includes(filter) ||
+              String(item.curso || "").toUpperCase().includes(filter)
+            );
+          });
+
+        if (rows.length === 0) {
+          certTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-muted);">No hay registros que coincidan.</td></tr>';
+          return;
+        }
+
+        certTableBody.innerHTML = rows
+          .map(({ item, idx }) => {
+            const validLabel = item.valido !== false
+              ? '<span style="color:#059669;font-weight:700;">Válido</span>'
+              : '<span style="color:#dc2626;font-weight:700;">Inválido</span>';
+            return `
+              <tr>
+                <td><span class="code-chip">${window.CertPortal.escapeHtml(item.codigo)}</span></td>
+                <td>${window.CertPortal.escapeHtml(item.participante)}</td>
+                <td>${window.CertPortal.escapeHtml(item.ci)}</td>
+                <td>${window.CertPortal.escapeHtml(item.curso)}</td>
+                <td>${validLabel}</td>
+                <td class="actions-cell">
+                  <a class="btn btn-green btn-sm" href="validar.html?codigo=${encodeURIComponent(item.codigo)}">Ver</a>
+                  <button type="button" class="btn btn-outline btn-sm" data-qr="${idx}">QR</button>
+                  <button type="button" class="btn btn-blue btn-sm" data-edit="${idx}">Editar</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del="${idx}">Borrar</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      instForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        portalData.institucion = {
+          ...(portalData.institucion || {}),
+          nombre: instNombre.value.trim(),
+          numeroResolucion: instResolucion.value.trim(),
+          estadoResolucion: instEstado.value.trim()
+        };
+        persistAndRefresh();
+        alert("Datos de la institución guardados en el navegador.");
+      });
+
+      certForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const inst = portalData.institucion || {};
+        const record = {
+          codigo: document.getElementById("certCodigo").value.trim(),
+          participante: document.getElementById("certParticipante").value.trim().toUpperCase(),
+          ci: document.getElementById("certCi").value.trim(),
+          curso: document.getElementById("certCurso").value.trim(),
+          fechas: document.getElementById("certFechas").value.trim(),
+          lugarFechaEmision: document.getElementById("certEmision").value.trim(),
+          institucion: inst.nombre || "",
+          numeroResolucion: inst.numeroResolucion || "",
+          estadoResolucion: inst.estadoResolucion || "",
+          valido: document.getElementById("certEstado").value === "true"
+        };
+
+        const idx = parseInt(editIndex.value, 10);
+        if (idx >= 0 && idx < portalData.certificados.length) {
+          portalData.certificados[idx] = record;
+        } else {
+          portalData.certificados.unshift(record);
+        }
+
+        certForm.reset();
+        editIndex.value = "-1";
+        formTitle.textContent = "Agregar / Editar Certificado";
+        cancelEditBtn.style.display = "none";
+        persistAndRefresh();
+      });
+
+      cancelEditBtn.addEventListener("click", function () {
+        certForm.reset();
+        editIndex.value = "-1";
+        formTitle.textContent = "Agregar / Editar Certificado";
+        cancelEditBtn.style.display = "none";
+      });
+
+      certTableBody.addEventListener("click", function (e) {
+        const qrBtn = e.target.closest("[data-qr]");
+        const editBtn = e.target.closest("[data-edit]");
+        const delBtn = e.target.closest("[data-del]");
+
+        if (qrBtn) {
+          const item = portalData.certificados[parseInt(qrBtn.dataset.qr, 10)];
+          const url = window.CertPortal.buildValidationUrl(item.codigo, baseUrlInput.value);
+          currentModalCode = item.codigo;
+          qrModalSub.textContent = item.participante + " (" + item.codigo + ")";
+          qrModalUrl.textContent = url;
+          window.CertPortal.renderQRInto(modalQrBox, url, 5);
+          qrModal.classList.add("open");
+        } else if (editBtn) {
+          const idx = parseInt(editBtn.dataset.edit, 10);
+          const item = portalData.certificados[idx];
+          editIndex.value = String(idx);
+          document.getElementById("certParticipante").value = item.participante || "";
+          document.getElementById("certCi").value = item.ci || "";
+          document.getElementById("certCodigo").value = item.codigo || "";
+          document.getElementById("certCurso").value = item.curso || "";
+          document.getElementById("certFechas").value = item.fechas || "";
+          document.getElementById("certEmision").value = item.lugarFechaEmision || "";
+          document.getElementById("certEstado").value = item.valido === false ? "false" : "true";
+          formTitle.textContent = "Editando certificado: " + item.codigo;
+          cancelEditBtn.style.display = "inline-flex";
+          window.scrollTo({ top: certForm.offsetTop - 80, behavior: "smooth" });
+        } else if (delBtn) {
+          const idx = parseInt(delBtn.dataset.del, 10);
+          const item = portalData.certificados[idx];
+          if (window.confirm("¿Eliminar el certificado " + item.codigo + "?")) {
+            portalData.certificados.splice(idx, 1);
+            persistAndRefresh();
+          }
+        }
+      });
+
+      document.getElementById("downloadJsonBtn").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(portalData, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "certificados.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.certificados)) {
+              throw new Error("Formato inválido");
+            }
+            portalData = parsed;
+            syncInstFields();
+            persistAndRefresh();
+            alert("Archivo JSON importado correctamente.");
+          } catch (err) {
+            alert("El archivo no tiene el formato válido de certificados.json.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", async function () {
+        if (!window.confirm("¿Borrar cambios locales y recargar los datos originales del archivo JSON?")) return;
+        window.CertPortal.clearLocalData();
+        portalData = await window.CertPortal.fetchServerData();
+        syncInstFields();
+        window.CertPortal.applyBrandName(portalData);
+        renderTable();
+      });
+
+      document.getElementById("downloadSvgBtn").addEventListener("click", function () {
+        const svg = modalQrBox.querySelector("svg");
+        if (!svg) return;
+        const blob = new Blob([svg.outerHTML], { type: "image/svg+xml" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "QR_" + (currentModalCode || "certificado") + ".svg";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        qrModal.classList.remove("open");
+      });
+
+      qrModal.addEventListener("click", function (e) {
+        if (e.target === qrModal) qrModal.classList.remove("open");
+      });
+
+      filterInput.addEventListener("input", renderTable);
+
+      syncInstFields();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

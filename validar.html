@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validación de Documentos mediante Código QR</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="index.html">
+        <span class="brand-icon">QR</span>
+        <span data-brand-name>Portal de Certificados</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">1. Inicio</a>
+        <a href="validar.html" class="active">2. Validar QR</a>
+        <a href="admin.html">3. Administrar</a>
+        <a href="instrucciones.html">4. Guía Render</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content narrow">
+    <article class="validation-card" id="validationCard">
+      <h1 class="validation-title">
+        VALIDACIÓN DE DOCUMENTOS MEDIANTE CÓDIGO QR
+      </h1>
+
+      <div class="qr-box-wrapper">
+        <div id="qrContainer" class="qr-box" aria-label="Código QR del certificado"></div>
+      </div>
+
+      <div id="certDetails" class="cert-fields"></div>
+
+      <div id="statusBadge" class="status-badge-wrapper"></div>
+
+      <p class="validation-note">
+        <strong>Importante:</strong> Si la información expuesta coincide con la información impresa del
+        documento que desea validar, el certificado se considera válido, caso contrario es inválido.
+      </p>
+
+      <div style="display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.5rem; flex-wrap: wrap;">
+        <a href="index.html" class="btn btn-outline btn-sm">Buscar otro certificado</a>
+        <button id="copyLinkBtn" type="button" class="btn btn-primary btn-sm">Copiar enlace QR</button>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span data-brand-name>Portal de Certificados</span> · Verificación oficial en línea
+  </footer>
+
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async function () {
+      const { data } = await window.CertPortal.loadPortalData();
+      window.CertPortal.applyBrandName(data);
+
+      const params = new URLSearchParams(window.location.search);
+      const queryCode = params.get("codigo") || params.get("id") || params.get("ci");
+
+      let cert = null;
+      if (queryCode) {
+        cert = window.CertPortal.findCertificate(data, queryCode);
+      } else if (data.certificados && data.certificados.length > 0) {
+        cert = data.certificados[0];
+      }
+
+      const qrContainer = document.getElementById("qrContainer");
+      const certDetails = document.getElementById("certDetails");
+      const statusBadge = document.getElementById("statusBadge");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+      const currentUrl = cert
+        ? window.CertPortal.buildValidationUrl(cert.codigo)
+        : window.location.href;
+
+      window.CertPortal.renderQRInto(qrContainer, currentUrl, 4);
+
+      if (cert) {
+        const inst = data.institucion || {};
+        const fields = [
+          ["PARTICIPANTE", cert.participante],
+          ["CÉDULA DE IDENTIDAD", cert.ci],
+          ["CÓDIGO DE CERTIFICADO", cert.codigo],
+          ["CURSO", cert.curso],
+          ["FECHAS", cert.fechas],
+          ["LUGAR Y FECHA DE EMISIÓN", cert.lugarFechaEmision],
+          ["NOMBRE", cert.institucion || inst.nombre || ""],
+          ["NÚMERO RESOLUCIÓN MINISTERIAL", cert.numeroResolucion || inst.numeroResolucion || ""],
+          ["ESTADO RESOLUCIÓN MINISTERIAL", cert.estadoResolucion || inst.estadoResolucion || ""]
+        ];
+
+        certDetails.innerHTML = fields
+          .map(
+            ([label, value]) => `
+              <div class="cert-field">
+                <span class="cert-field-label">${window.CertPortal.escapeHtml(label)}:</span>
+                <span class="cert-field-value">${window.CertPortal.escapeHtml(value)}</span>
+              </div>
+            `
+          )
+          .join("");
+
+        const isValid = cert.valido !== false;
+        statusBadge.innerHTML = isValid
+          ? '<span class="status-pill valid">Certificado Válido</span>'
+          : '<span class="status-pill invalid">Certificado Revocado / Inválido</span>';
+
+        document.title = "Validación: " + cert.codigo + " | Certificado";
+      } else {
+        certDetails.innerHTML = `
+          <div class="alert alert-warn" style="margin-bottom: 0;">
+            No se encontró ningún registro para el código:
+            <strong>${window.CertPortal.escapeHtml(queryCode || "(vacío)")}</strong>.
+          </div>
+        `;
+        statusBadge.innerHTML = '<span class="status-pill invalid">Certificado No Encontrado</span>';
+      }
+
+      copyLinkBtn.addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(currentUrl);
+          copyLinkBtn.textContent = "Enlace copiado";
+          setTimeout(() => (copyLinkBtn.textContent = "Copiar enlace QR"), 2000);
+        } catch (err) {
+          window.prompt("Copia este enlace de validación:", currentUrl);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
