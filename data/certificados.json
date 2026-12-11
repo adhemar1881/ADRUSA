@@ -1,8 +1,8 @@
 {
   "institucion": {
-    "nombre": "CENTRO DE CAPACITACIÓN TÉCNICO EJEMPLO",
+    "nombre": "CENTRO DE CAPACITACIÓN TÉCNICO PRIVADO YARAMUMA",
     "subtitulo": "Portal de Verificación de Certificados",
-    "numeroResolucion": "0001/2026",
+    "numeroResolucion": "0059/2026",
     "estadoResolucion": "VIGENTE (2026 - 2031)",
     "lugarEmisionPorDefecto": "La Paz"
   },
@@ -14,7 +14,7 @@
       "curso": "Curso PREVENCION DE LA VIOLENCIA",
       "fechas": "Del 03 al 14 de Agosto de 2026",
       "lugarFechaEmision": "La Paz, 17 de Agosto de 2026",
-      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO EJEMPLO",
+      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO PRIVADO YARAMUMA",
       "numeroResolucion": "0059/24",
       "estadoResolucion": "VIGENTE (2026 - 2031)",
       "valido": true
@@ -26,7 +26,7 @@
       "curso": "Curso RESPONSABILIDAD POR LA FUNCION PUBLICA",
       "fechas": "Del 10 al 21 de Agosto de 2026",
       "lugarFechaEmision": "La Paz, 24 de Agosto de 2026",
-      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO EJEMPLO",
+      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO PRIVADO YARAMUMA",
       "numeroResolucion": "0059/24",
       "estadoResolucion": "VIGENTE (2026 - 2031)",
       "valido": true
@@ -38,7 +38,7 @@
       "curso": "Curso POLITICAS PUBLICAS",
       "fechas": "Del 17 al 28 de Agosto de 2026",
       "lugarFechaEmision": "La Paz, 31 de Agosto de 2026",
-      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO EJEMPLO",
+      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO PRIVADO YARAMUMA",
       "numeroResolucion": "0059/24",
       "estadoResolucion": "VIGENTE (2026 - 2031)",
       "valido": true
@@ -50,7 +50,7 @@
       "curso": "Curso LEY Nº 1178 - LEY DE ADMINISTRACIÓN Y CONTROL GUBERNAMENTALES",
       "fechas": "Del 01 al 12 de Agosto de 2026",
       "lugarFechaEmision": "La Paz, 14 de Agosto de 2026",
-      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO EJEMPLO",
+      "institucion": "CENTRO DE CAPACITACIÓN TÉCNICO PRIVADO YARAMUMA",
       "numeroResolucion": "0059/24",
       "estadoResolucion": "VIGENTE (2026 - 2031)",
       "valido": true
